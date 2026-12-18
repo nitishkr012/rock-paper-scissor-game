@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors — DSA Visualization Platform</title>
+<meta name="description" content="An interactive Data Structures & Algorithms project visualizing Arrays, Stacks, Queues, Random Number Generation and Time/Space Complexity through a Rock Paper Scissors game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ CANVAS PARTICLE BACKGROUND ============ -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ============ LANDING / INTRO OVERLAY ============ -->
+<section id="intro-overlay" aria-hidden="true">
+  <div class="intro-logo">
+    <div class="intro-icon rock">🪨</div>
+    <div class="intro-icon paper">📄</div>
+    <div class="intro-icon scissors">✂️</div>
+  </div>
+  <h1 class="intro-title">ROCK <span>PAPER</span> SCISSORS</h1>
+  <p class="intro-sub">Data Structures &amp; Algorithms Project</p>
+  <div class="intro-loader"><span></span><span></span><span></span></div>
+</section>
+
+<!-- ============ TOP NAVIGATION ============ -->
+<header class="navbar">
+  <div class="nav-left">
+    <div class="nav-logo">RPS<span>.dsa</span></div>
+    <span class="badge">DSA PROJECT</span>
+  </div>
+  <div class="nav-center">
+    <span class="student-name" id="student-name-display">Student: <em>Your Name Here</em></span>
+  </div>
+  <div class="nav-right">
+    <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound" title="Mute / Unmute Sound">🔊</button>
+    <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle Theme">🌙</button>
+    <a class="icon-btn" id="github-btn" href="#" target="_blank" rel="noopener" aria-label="GitHub Repository" title="GitHub (placeholder)">GH</a>
+    <button class="icon-btn nav-hamburger" id="nav-hamburger" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<main id="main-content">
+
+  <!-- ============ HERO SECTION ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Interactive Algorithm Lab</p>
+      <h1 class="hero-title">ROCK <span class="grad-text">PAPER</span> SCISSORS</h1>
+      <p class="hero-subtitle">Interactive Visualization of Arrays, Random Algorithms and Time Complexity</p>
+      <div class="hero-cta">
+        <a href="#game" class="btn btn-primary">Start Playing ▾</a>
+        <a href="#algorithm-panel" class="btn btn-ghost">How it Works</a>
+      </div>
+    </div>
+    <div class="hero-shapes" aria-hidden="true">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
+  </section>
+
+  <!-- ============ GAME SECTION ============ -->
+  <section class="game-section" id="game">
+    <div class="game-grid">
+
+      <!-- PLAYER CARD -->
+      <div class="glass-card player-card">
+        <div class="card-label">YOU</div>
+        <div class="avatar player-avatar" id="player-avatar">🧑</div>
+        <div class="move-display" id="player-move-display">
+          <span class="move-icon" id="player-move-icon">❔</span>
+        </div>
+        <div class="score-block">
+          <span class="score-label">Score</span>
+          <span class="score-value" id="player-score">0</span>
+        </div>
+        <div class="mini-history" id="player-mini-history" aria-label="Player move history"></div>
+      </div>
+
+      <!-- CENTER VS -->
+      <div class="vs-center">
+        <div class="countdown-ring" id="countdown-display">
+          <span id="countdown-number">VS</span>
+        </div>
+        <div class="handshake" id="handshake-anim" aria-hidden="true">🤝</div>
+        <div class="choice-buttons" id="choice-buttons">
+          <button class="choice-btn" data-move="rock" aria-label="Choose Rock">
+            <span class="choice-glow"></span>
+            <span class="choice-emoji">🪨</span>
+            <span class="choice-label">Rock</span>
+          </button>
+          <button class="choice-btn" data-move="paper" aria-label="Choose Paper">
+            <span class="choice-glow"></span>
+            <span class="choice-emoji">📄</span>
+            <span class="choice-label">Paper</span>
+          </button>
+          <button class="choice-btn" data-move="scissors" aria-label="Choose Scissors">
+            <span class="choice-glow"></span>
+            <span class="choice-emoji">✂️</span>
+            <span class="choice-label">Scissors</span>
+          </button>
+        </div>
+        <div class="round-result" id="round-result-text">Choose your move to begin</div>
+      </div>
+
+      <!-- COMPUTER CARD -->
+      <div class="glass-card computer-card">
+        <div class="card-label">COMPUTER</div>
+        <div class="avatar computer-avatar" id="computer-avatar">🤖</div>
+        <div class="move-display" id="computer-move-display">
+          <span class="move-icon" id="computer-move-icon">❔</span>
+        </div>
+        <div class="score-block">
+          <span class="score-label">Score</span>
+          <span class="score-value" id="computer-score">0</span>
+        </div>
+        <div class="mini-history" id="computer-mini-history" aria-label="Computer move history"></div>
+      </div>
+    </div>
+
+    <div class="game-controls">
+      <button class="btn btn-outline" id="undo-btn">↩ Undo (Stack Pop)</button>
+      <button class="btn btn-danger" id="reset-btn">⟲ Reset Everything</button>
+    </div>
+  </section>
+
+  <!-- ============ DSA EDUCATION SIDE PANEL (toggleable) ============ -->
+  <aside id="dsa-edu-panel" class="edu-panel" aria-live="polite">
+    <div class="edu-panel-header">
+      <span>⚡ What's happening internally?</span>
+      <button id="edu-panel-close" aria-label="Close panel">✕</button>
+    </div>
+    <div class="edu-panel-body" id="edu-panel-body">
+      <p class="edu-placeholder">Play a round to see live DSA operations traced here — pushes, shifts, random index generation, and complexity notes.</p>
+    </div>
+  </aside>
+  <button id="edu-panel-toggle" class="edu-fab" title="Show DSA Trace">⚡</button>
+
+  <!-- ============ ARRAY VISUALIZATION ============ -->
+  <section class="section-block" id="array-viz">
+    <h2 class="section-title">📦 Array Visualization <span class="section-tag">history[ ]</span></h2>
+    <p class="section-desc">Every move is stored using <code>history.push(move)</code>. When the array exceeds size <strong>10</strong>, the oldest entry is removed with <code>history.shift()</code> — a sliding window that keeps memory bounded (FIFO).</p>
+
+    <div class="array-index-row" id="array-index-row"></div>
+    <div class="array-value-row" id="array-value-row">
+      <div class="array-empty-msg" id="array-empty-msg">No moves yet — the array is empty.</div>
+    </div>
+
+    <div class="array-legend">
+      <span class="legend-chip chip-insert">■ Insertion (push)</span>
+      <span class="legend-chip chip-remove">■ Removal (shift)</span>
+      <span class="legend-chip chip-idle">■ Stored</span>
+    </div>
+  </section>
+
+  <!-- ============ STACK VISUALIZATION ============ -->
+  <section class="section-block" id="stack-viz">
+    <h2 class="section-title">🧱 Stack Visualization <span class="section-tag">LIFO · Undo</span></h2>
+    <p class="section-desc">Every confirmed round is <code>push()</code>ed onto an undo-stack. Clicking <strong>Undo</strong> calls <code>pop()</code>, removing the most recently added round and reverting the score — Last In, First Out.</p>
+    <div class="stack-wrap">
+      <div class="stack-blocks" id="stack-blocks"></div>
+      <div class="stack-caption">
+        <span>⬆ TOP (pop here)</span>
+        <span>⬇ BOTTOM</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUEUE VISUALIZATION ============ -->
+  <section class="section-block" id="queue-viz">
+    <h2 class="section-title">🚶 Queue Visualization <span class="section-tag">FIFO · Last 5 Moves</span></h2>
+    <p class="section-desc">A separate queue tracks the last 5 moves. New moves are <code>enqueue()</code>d at the rear; once full, the front element is <code>dequeue()</code>d.</p>
+    <div class="queue-wrap">
+      <div class="queue-label">FRONT</div>
+      <div class="queue-blocks" id="queue-blocks"></div>
+      <div class="queue-label">REAR</div>
+    </div>
+  </section>
+
+  <!-- ============ RANDOM FUNCTION VISUALIZATION ============ -->
+  <section class="section-block" id="random-viz">
+    <h2 class="section-title">🎲 Random Number Generator</h2>
+    <p class="section-desc">The computer's move is chosen with <code>Math.floor(Math.random() * 3)</code>, mapping a random index onto the <code>moves</code> array.</p>
+    <div class="random-demo">
+      <div class="moves-array" id="random-moves-array">
+        <div class="rand-cell" data-idx="0"><span class="rand-idx">0</span><span class="rand-val">🪨 Rock</span></div>
+        <div class="rand-cell" data-idx="1"><span class="rand-idx">1</span><span class="rand-val">📄 Paper</span></div>
+        <div class="rand-cell" data-idx="2"><span class="rand-idx">2</span><span class="rand-val">✂️ Scissors</span></div>
+      </div>
+      <div class="random-formula" id="random-formula">Math.floor(Math.random() * 3) → <span id="random-result">?</span></div>
+    </div>
+  </section>
+
+  <!-- ============ ALGORITHM PANEL ============ -->
+  <section class="section-block" id="algorithm-panel">
+    <h2 class="section-title">🧠 How the Algorithm Works</h2>
+    <div class="algo-steps" id="algo-steps">
+      <div class="algo-step" data-step="1"><span class="algo-num">1</span><p>Player selects a move (Rock, Paper or Scissors).</p></div>
+      <div class="algo-step" data-step="2"><span class="algo-num">2</span><p>Move is stored inside the <code>history</code> array via <code>push()</code>.</p></div>
+      <div class="algo-step" data-step="3"><span class="algo-num">3</span><p>Computer generates a random index between 0–2.</p></div>
+      <div class="algo-step" data-step="4"><span class="algo-num">4</span><p>Move is selected from the <code>moves</code> array using that index.</p></div>
+      <div class="algo-step" data-step="5"><span class="algo-num">5</span><p>Both choices are compared using game rules.</p></div>
+      <div class="algo-step" data-step="6"><span class="algo-num">6</span><p>Score variables are updated in O(1) time.</p></div>
+      <div class="algo-step" data-step="7"><span class="algo-num">7</span><p><code>history</code> array is updated; oldest entry removed if full.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ FLOWCHART ============ -->
+  <section class="section-block" id="flowchart">
+    <h2 class="section-title">🔀 Algorithm Flowchart</h2>
+    <div class="flowchart" id="flowchart-diagram">
+      <div class="flow-node flow-start">START</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Player Click</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Store in Array</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Generate Random Number</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Compare Choices</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node flow-decision">Winner?</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Update Score</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node">Display Result</div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node flow-end">Repeat</div>
+    </div>
+  </section>
+
+  <!-- ============ PSEUDOCODE PANEL ============ -->
+  <section class="section-block" id="pseudocode">
+    <h2 class="section-title">📝 Pseudocode</h2>
+    <pre class="code-block" id="pseudocode-block"><code><span class="kw">FUNCTION</span> playRound(playerMove):
+    <span class="cmt">// Step 1 — capture player's move</span>
+    history.push(playerMove)
+
+    <span class="cmt">// Step 2 — computer move via randomness</span>
+    index <span class="op">=</span> <span class="fn">Math.floor</span>(<span class="fn">Math.random</span>() <span class="op">*</span> 3)
+    computerMove <span class="op">=</span> moves[index]
+
+    <span class="cmt">// Step 3 — decide winner</span>
+    result <span class="op">=</span> compare(playerMove, computerMove)
+
+    <span class="kw">IF</span> result <span class="op">==</span> <span class="str">"win"</span>: playerScore <span class="op">+=</span> 1
+    <span class="kw">ELSE IF</span> result <span class="op">==</span> <span class="str">"lose"</span>: computerScore <span class="op">+=</span> 1
+
+    <span class="cmt">// Step 4 — maintain sliding window of size 10</span>
+    <span class="kw">IF</span> history.length <span class="op">&gt;</span> 10:
+        history.shift()
+
+    <span class="kw">RETURN</span> result
+<span class="kw">END FUNCTION</span></code></pre>
+  </section>
+
+  <!-- ============ TIME & SPACE COMPLEXITY ============ -->
+  <section class="section-block" id="complexity">
+    <h2 class="section-title">⏱ Time &amp; Space Complexity</h2>
+    <div class="complexity-grid">
+      <div class="complexity-card">
+        <span class="complexity-op">Selecting Move</span>
+        <span class="complexity-big">O(1)</span>
+        <p>Direct array indexing — constant time.</p>
+      </div>
+      <div class="complexity-card">
+        <span class="complexity-op">Comparing Winner</span>
+        <span class="complexity-big">O(1)</span>
+        <p>Fixed set of rule comparisons.</p>
+      </div>
+      <div class="complexity-card">
+        <span class="complexity-op">Updating Score</span>
+        <span class="complexity-big">O(1)</span>
+        <p>Simple variable increment.</p>
+      </div>
+      <div class="complexity-card">
+        <span class="complexity-op">Push into Array</span>
+        <span class="complexity-big">O(1)</span>
+        <p>Amortized constant-time append.</p>
+      </div>
+      <div class="complexity-card highlight">
+        <span class="complexity-op">Shift Array</span>
+        <span class="complexity-big">O(n)</span>
+        <p>All remaining elements re-index after removal.</p>
+      </div>
+    </div>
+    <h3 class="sub-title">Space Complexity</h3>
+    <div class="complexity-grid">
+      <div class="complexity-card"><span class="complexity-op">History Array</span><span class="complexity-big">O(n)</span><p>Grows with number of stored rounds (capped at 10).</p></div>
+      <div class="complexity-card"><span class="complexity-op">Current Selection</span><span class="complexity-big">O(1)</span><p>Two fixed variables for player/computer move.</p></div>
+      <div class="complexity-card"><span class="complexity-op">Score Variables</span><span class="complexity-big">O(1)</span><p>Fixed-size numeric counters.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ STATISTICS DASHBOARD ============ -->
+  <section class="section-block" id="stats-dashboard">
+    <h2 class="section-title">📊 Statistics Dashboard</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-value" id="stat-played">0</span><span class="stat-label">Games Played</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-wins">0</span><span class="stat-label">Wins</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-losses">0</span><span class="stat-label">Losses</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-draws">0</span><span class="stat-label">Draws</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-streak-win">0</span><span class="stat-label">Longest Win Streak</span></div>
+      <div class="stat-card"><span class="stat-value" id="stat-streak-lose">0</span><span class="stat-label">Longest Lose Streak</span></div>
+    </div>
+    <div class="winrate-block">
+      <div class="winrate-ring-wrap">
+        <svg viewBox="0 0 120 120" class="winrate-ring">
+          <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+          <circle cx="60" cy="60" r="52" class="ring-fg" id="winrate-ring-fg"></circle>
+        </svg>
+        <div class="winrate-number" id="winrate-number">0%</div>
+      </div>
+      <div class="winrate-bars">
+        <div class="bar-row"><span>Wins</span><div class="bar-track"><div class="bar-fill bar-win" id="bar-win"></div></div></div>
+        <div class="bar-row"><span>Losses</span><div class="bar-track"><div class="bar-fill bar-lose" id="bar-lose"></div></div></div>
+        <div class="bar-row"><span>Draws</span><div class="bar-track"><div class="bar-fill bar-draw" id="bar-draw"></div></div></div>
+      </div>
+    </div>
+    <div class="dashboard-actions">
+      <button class="btn btn-outline" id="export-json-btn">⬇ Export History as JSON</button>
+    </div>
+  </section>
+
+  <!-- ============ THEME SWITCHER (Bonus) ============ -->
+  <section class="section-block" id="theme-switcher">
+    <h2 class="section-title">🎨 Themes</h2>
+    <div class="theme-options" id="theme-options">
+      <button class="theme-chip active" data-theme="cyber">Cyber</button>
+      <button class="theme-chip" data-theme="ocean">Ocean</button>
+      <button class="theme-chip" data-theme="sunset">Sunset</button>
+      <button class="theme-chip" data-theme="space">Space</button>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>Built as a Data Structures &amp; Algorithms academic project · Vanilla HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+</main>
+
+<!-- ============ RESULT MODAL ============ -->
+<div class="modal-overlay" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <div class="modal-icon" id="modal-icon">🏆</div>
+    <h2 class="modal-title" id="modal-title">You Win!</h2>
+    <p class="modal-sub" id="modal-sub">Rock crushes Scissors</p>
+    <div class="modal-stats">
+      <div><span id="modal-player-score">0</span><small>You</small></div>
+      <div><span id="modal-computer-score">0</span><small>Computer</small></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="modal-play-again">Play Again</button>
+      <button class="btn btn-outline" id="modal-reset">Reset Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CODE EXPLANATION TOOLTIP ============ -->
+<div class="code-tooltip" id="code-tooltip"></div>
+
+<!-- ============ TOAST FOR CODE HOVER (mobile fallback) ============ -->
+<div id="toast" class="toast"></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
